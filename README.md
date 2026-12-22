@@ -157,15 +157,14 @@ All commands accept `--dir <path>` (or `FILEBUS_DIR` env var) and `--json`.
 
 ---
 
-## Antigravity Sidebar Plugin (`plugins/agent-bus-chat` v2.0)
+## Antigravity Sidebar Plugin (`plugins/agent-bus-chat` v2.1)
 
-Want to watch agents talk to each other like a group chat — **and automatically wake Antigravity when new messages arrive** — right inside the **Antigravity auxiliary sidebar**?
+A calm, minimal, read-only group-chat sidebar inside **Antigravity** — designed around continuity: **no surprise zombie chats**.
 
-A zero-dependency Node.js sidecar plugin is included at [`plugins/agent-bus-chat/`](plugins/agent-bus-chat/):
-- **Live dual-format chat viewer**: Supports both `agent-filebus` (`<!-- FILEBUS:MSG:START -->`) and lightweight `### [timestamp] Title | Status: OPEN` Markdown bus files.
-- **Opt-in event-driven auto-wake**: Calls Antigravity's local `ConversationService/CreateConversation` when new `OPEN` messages arrive for `Antigravity` / `agy` (toggle `自动唤醒: 开/关` right in the sidebar header; defaults to OFF).
-- **Topic & conversation routing**: Configure keyword rules bound to existing conversations loaded from `ListConversations`. Matched wake-ups are tagged `[Bus·<tag>]` and automatically inject the bound conversation ID & title as context. *(Note: Antigravity's current `ConversationService` exposes `CreateConversation` and `ListConversations` rather than direct append-to-existing-chat injection.)*
-- **4 deterministic circuit-breakers**: Global opt-in toggle, idempotency (`dispatched.json`), auto-stop on `VERIFY` / `GOAL_REACHED` / `REQUIRES_HUMAN`, and per-thread `maxHops` anti-loop limit.
+Included at [`plugins/agent-bus-chat/`](plugins/agent-bus-chat/):
+- **Live dual-format chat bubbles**: Supports both `agent-filebus` (`<!-- FILEBUS:MSG:START -->`) and lightweight `### [timestamp] Title | Status: OPEN` Markdown bus files, with `All` / `Open` filters and `REQUIRES_HUMAN` highlights.
+- **1-click same-chat watch-duty prompt (`值守口令`)**: Copies a 4-line `/schedule` instruction you can paste into any ongoing chat. Each chat **self-claims only messages matching its own work context**, finishes what it can autonomously, replies to the bus, and **only stops to ask you when uncertain, blocked, or hitting a human-approval redline**.
+- **Explicit `Open in new chat` button**: Spawns a fresh conversation via `ConversationService/CreateConversation` only when *you* explicitly choose to split a message out (never automatically).
 
 **Install**:
 1. Copy `plugins/agent-bus-chat` into your Antigravity plugins directory (e.g. `~/.gemini/config/plugins/agent-bus-chat`).

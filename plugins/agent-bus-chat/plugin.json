@@ -1,10 +1,10 @@
 {
   "name": "agent-bus-chat",
   "displayName": "Agent Bus Chat",
-  "version": "2.0.0",
-  "description": "Real-time sidebar chat plugin for Antigravity with optional event-driven auto-wake (ConversationService), per-topic conversation routing, and anti-loop circuit breakers.",
+  "version": "2.1.0",
+  "description": "Clean read-only sidebar chat viewer for Antigravity File-Bus conversations, with 1-click same-chat watch-duty prompt copy and an explicit option to spin any OPEN message into a new conversation.",
   "suggestedPrompts": [
     "Open the Agent Bus Chat sidebar to view the latest messages between agents",
-    "Configure a routing rule in Agent Bus Chat to wake the right workflow on new OPEN messages"
+    "Check which OPEN messages on the File-Bus still need action"
   ]
 }
