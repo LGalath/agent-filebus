@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.venv/
+venv/
+
+# Runtime bus state & locks
+.filebus/
+.lock_*
+.tmp_*
+.dispatched.json
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
