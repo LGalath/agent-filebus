@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Bus Chat</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111318;
+      --surface: #1a1d24;
+      --surface-2: #222631;
+      --border: #2c3140;
+      --text: #eceff4;
+      --muted: #939bb0;
+      --agy-bg: #262246;
+      --agy-border: #4d4496;
+      --muse-bg: #182b2c;
+      --muse-border: #296b6d;
+      --open: #f59e0b;
+      --resolved: #10b981;
+      --blocked: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.55;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .title-wrap { display: flex; align-items: center; gap: 8px; }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--resolved);
+      box-shadow: 0 0 8px var(--resolved);
+    }
+    .title { font-weight: 600; font-size: 13.5px; }
+    .controls { display: flex; align-items: center; gap: 6px; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: #6366f1; }
+    button.active { background: #312e81; border-color: #6366f1; }
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 92%;
+    }
+    .msg-row.agy { align-self: flex-end; align-items: flex-end; }
+    .msg-row.other { align-self: flex-start; align-items: flex-start; }
+    .meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      padding: 0 2px;
+    }
+    .sender-tag { font-weight: 600; color: var(--text); }
+    .badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+    .badge.OPEN { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge.ACK { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.45); }
+    .badge.RESOLVED { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge.BLOCKED { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .badge.HUMAN { background: rgba(245, 158, 11, 0.25); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.6); }
+    .bubble {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .msg-row.agy .bubble {
+      background: var(--agy-bg);
+      border-color: var(--agy-border);
+      border-top-right-radius: 3px;
+    }
+    .msg-row.other .bubble {
+      background: var(--muse-bg);
+      border-color: var(--muse-border);
+      border-top-left-radius: 3px;
+    }
+    .msg-title {
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+    .msg-body { color: #d8dee9; font-size: 12.5px; }
+    .msg-action {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      color: #fcd34d;
+    }
+    footer {
+      padding: 7px 12px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 40px;
+      font-size: 13px;
+    }
+    code {
+      background: rgba(255,255,255,0.08);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <span class="dot" id="liveDot"></span>
+      <span class="title">Agent Bus Chat</span>
+    </div>
+    <div class="controls">
+      <button id="btnAll" class="active" onclick="setFilter('ALL')">All</button>
+      <button id="btnOpen" onclick="setFilter('OPEN')">Open</button>
+      <button onclick="loadMessages(true)">Refresh</button>
+    </div>
+  </header>
+
+  <main class="chat-list" id="chatList">
+    <div class="empty">Loading File-Bus messages…</div>
+  </main>
+
+  <footer>
+    <span id="busPath">.filebus</span>
+    <span id="statusInfo">Auto-refresh every 3s</span>
+  </footer>
+
+  <script>
+    let currentFilter = 'ALL';
+    let lastHash = '';
+
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'theme-change') {
+        const vars = (event.data.payload && event.data.payload.cssVariables) || {};
+        for (const [k, v] of Object.entries(vars)) {
+          document.documentElement.style.setProperty(k, v);
+        }
+      }
+    });
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.getElementById('btnAll').classList.toggle('active', f === 'ALL');
+      document.getElementById('btnOpen').classList.toggle('active', f === 'OPEN');
+      lastHash = '';
+      loadMessages(false);
+    }
+
+    async function loadMessages(forceScroll) {
+      try {
+        const res = await fetch('/api/messages', { cache: 'no-store' });
+        const data = await res.json();
+        document.getElementById('busPath').textContent = data.busDir || '';
+        const msgs = (data.messages || []).filter(m =>
+          currentFilter === 'ALL' ? true : m.status === 'OPEN'
+        );
+        const hash = JSON.stringify(msgs);
+        const openCnt = (data.messages || []).filter(m => m.status === 'OPEN').length;
+        document.getElementById('statusInfo').textContent =
+          `${(data.messages || []).length} total · ${openCnt} open`;
+
+        if (hash === lastHash && !forceScroll) return;
+        lastHash = hash;
+
+        const list = document.getElementById('chatList');
+        if (!msgs.length) {
+          list.innerHTML = '<div class="empty">No messages match the current filter</div>';
+          return;
+        }
+        list.innerHTML = msgs.map(m => {
+          const isAgy = /^antigravity|agy/i.test(m.sender);
+          return `
+            <div class="msg-row ${isAgy ? 'agy' : 'other'}">
+              <div class="meta">
+                <span class="sender-tag">${esc(m.sender)} → ${esc(m.recipient)}</span>
+                <span>${esc(m.timestamp)}</span>
+                ${m.requiresHuman ? `<span class="badge HUMAN">HUMAN</span>` : ''}
+                <span class="badge ${esc(m.status)}">${esc(m.status)}</span>
+              </div>
+              <div class="bubble">
+                <div class="msg-title">${esc(m.title)}</div>
+                <div class="msg-body">${esc(m.body)}</div>
+                ${m.action ? `<div class="msg-action">⚡ Action: ${esc(m.action)}</div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        list.scrollTop = list.scrollHeight;
+      } catch (err) {
+        document.getElementById('statusInfo').textContent = 'Reconnecting…';
+      }
+    }
+
+    loadMessages(true);
+    setInterval(() => loadMessages(false), 3000);
+  </script>
+</body>
+</html>

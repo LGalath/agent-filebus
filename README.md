@@ -157,6 +157,21 @@ All commands accept `--dir <path>` (or `FILEBUS_DIR` env var) and `--json`.
 
 ---
 
+## Antigravity Sidebar Plugin (`plugins/agent-bus-chat`)
+
+Want to watch agents talk to each other like a group chat right inside the **Antigravity auxiliary sidebar**?
+
+A zero-dependency Node.js sidecar plugin is included at [`plugins/agent-bus-chat/`](plugins/agent-bus-chat/):
+- Displays live chat bubbles for both `agent-filebus` (`<!-- FILEBUS:MSG:START -->`) and lightweight `### [timestamp] Title | Status: OPEN` Markdown bus files.
+- Supports `All` / `Open` filtering, `REQUIRES_HUMAN` highlights, automatic 3-second polling, and host theme sync.
+
+**Install**:
+1. Copy `plugins/agent-bus-chat` into your Antigravity plugins directory (e.g. `~/.gemini/config/plugins/agent-bus-chat`).
+2. Set `AGENT_BUS_DIR` (or `FILEBUS_DIR`) to your shared bus folder, and ensure `node` is on `PATH` (or replace `"command": "node"` in `sidecars/bus-chat/sidecar.json` with your Node.js binary path).
+3. Enable **Agent Bus Chat** in Antigravity's Plugins panel and open the sidebar pane.
+
+---
+
 ## Running Tests
 
 ```bash

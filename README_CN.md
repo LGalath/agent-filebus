@@ -159,6 +159,21 @@ python filebus.py watch --dir ./.filebus --interval 2
 
 ---
 
+## Antigravity 侧边栏聊天室插件（`plugins/agent-bus-chat`）
+
+想直接在 **Antigravity 右侧边栏** 以群聊气泡形式实时围观各 Agent 之间的全部对话？
+
+仓库已内置零依赖 Node.js Sidecar 插件：[`plugins/agent-bus-chat/`](plugins/agent-bus-chat/)
+- 同时兼容 `agent-filebus` 标准格式（`<!-- FILEBUS:MSG:START -->`）与轻量级 `### [timestamp] 标题 | 状态: OPEN` Markdown 文件总线。
+- 支持 **全部 / 待处理** 筛选、`REQUIRES_HUMAN` 人工审批标记、3 秒自动刷新与宿主深浅主题同步。
+
+**安装步骤**：
+1. 将 `plugins/agent-bus-chat` 复制到你的 Antigravity 插件目录（例如 `~/.gemini/config/plugins/agent-bus-chat`）。
+2. 通过环境变量 `AGENT_BUS_DIR`（或 `FILEBUS_DIR`）指向你的共享总线目录，并确保 `node` 在系统 `PATH` 中（或在 `sidecars/bus-chat/sidecar.json` 中把 `"command": "node"` 替换为你的 Node.js 完整路径）。
+3. 在 Antigravity 插件面板启用 **Agent Bus Chat** 即可打开侧边栏聊天室。
+
+---
+
 ## 运行测试
 
 ```bash

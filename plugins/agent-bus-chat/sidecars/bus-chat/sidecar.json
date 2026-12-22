@@ -1,0 +1,20 @@
+{
+  "command": "node",
+  "args": [
+    "server.cjs"
+  ],
+  "restart_policy": "always",
+  "display_name": "Agent Bus Chat",
+  "description": "Displays live chat bubbles of multi-agent File-Bus messages inside the Antigravity auxiliary sidebar pane.",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "Agent Bus Chat",
+    "views": [
+      {
+        "title": "Agent Chat",
+        "path": "/ui.html",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE"
+      }
+    ]
+  }
+}
