@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Siamese cat mascot">
+  <defs>
+    <radialGradient id="creamFace" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#FFF9EE"/>
+      <stop offset="72%" stop-color="#F2E4CC"/>
+      <stop offset="100%" stop-color="#DFCCB0"/>
+    </radialGradient>
+    <radialGradient id="maskGrad" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#4B3730"/>
+      <stop offset="68%" stop-color="#5B443B" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#7A5E52" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="earDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#352621"/>
+      <stop offset="100%" stop-color="#5A4239"/>
+    </linearGradient>
+    <radialGradient id="blueEye" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="55%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Soft circular badge backdrop -->
+  <circle cx="100" cy="104" r="88" fill="#F1F5F9" fill-opacity="0.16" stroke="#94A3B8" stroke-opacity="0.28" stroke-width="2"/>
+
+  <!-- Left Ear -->
+  <path d="M46 92 L34 32 C33 26 39 22 44 26 L86 58 Z" fill="url(#earDark)"/>
+  <path d="M49 78 L42 40 L74 63 Z" fill="#C9A39A" fill-opacity="0.55"/>
+
+  <!-- Right Ear -->
+  <path d="M154 92 L166 32 C167 26 161 22 156 26 L114 58 Z" fill="url(#earDark)"/>
+  <path d="M151 78 L158 40 L126 63 Z" fill="#C9A39A" fill-opacity="0.55"/>
+
+  <!-- Cream Head -->
+  <ellipse cx="100" cy="112" rx="68" ry="56" fill="url(#creamFace)"/>
+
+  <!-- Siamese Seal-Point Face Mask -->
+  <ellipse cx="100" cy="116" rx="46" ry="38" fill="url(#maskGrad)"/>
+  <ellipse cx="100" cy="128" rx="28" ry="20" fill="#3D2C26" fill-opacity="0.55"/>
+
+  <!-- Cheek Fluff Blush -->
+  <ellipse cx="52" cy="128" rx="11" ry="6.5" fill="#F4A6A6" fill-opacity="0.45"/>
+  <ellipse cx="148" cy="128" rx="11" ry="6.5" fill="#F4A6A6" fill-opacity="0.45"/>
+
+  <!-- Left Sapphire Eye -->
+  <ellipse cx="75" cy="108" rx="13" ry="14" fill="url(#blueEye)"/>
+  <ellipse cx="75" cy="109" rx="6.5" ry="9" fill="#0F172A"/>
+  <circle cx="71" cy="102" r="4" fill="#FFFFFF"/>
+  <circle cx="79" cy="114" r="1.8" fill="#E0F2FE"/>
+
+  <!-- Right Sapphire Eye -->
+  <ellipse cx="125" cy="108" rx="13" ry="14" fill="url(#blueEye)"/>
+  <ellipse cx="125" cy="109" rx="6.5" ry="9" fill="#0F172A"/>
+  <circle cx="121" cy="102" r="4" fill="#FFFFFF"/>
+  <circle cx="129" cy="114" r="1.8" fill="#E0F2FE"/>
+
+  <!-- Cute Tiny Nose -->
+  <path d="M94 123 Q100 120 106 123 Q103 129 100 129 Q97 129 94 123 Z" fill="#E2A4A4"/>
+
+  <!-- Gentle Smiling Mouth -->
+  <path d="M100 129 L100 133 M100 133 Q93 140 87 134 M100 133 Q107 140 113 134"
+        fill="none" stroke="#FDEEE0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Whiskers -->
+  <g stroke="#B8A394" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.85">
+    <line x1="24" y1="116" x2="50" y2="120"/>
+    <line x1="20" y1="126" x2="48" y2="126"/>
+    <line x1="26" y1="136" x2="50" y2="132"/>
+    <line x1="176" y1="116" x2="150" y2="120"/>
+    <line x1="180" y1="126" x2="152" y2="126"/>
+    <line x1="174" y1="136" x2="150" y2="132"/>
+  </g>
+</svg>

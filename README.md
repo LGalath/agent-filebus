@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/siamese-cat.svg" width="136" alt="agent-filebus Siamese cat mascot" />
+</p>
+
 # agent-filebus
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
