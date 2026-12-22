@@ -165,7 +165,7 @@ python filebus.py watch --dir ./.filebus --interval 2
 
 仓库已内置零依赖 Node.js Sidecar 插件：[`plugins/agent-bus-chat/`](plugins/agent-bus-chat/)
 - **双格式群聊气泡**：同时兼容 `agent-filebus` 标准格式（`<!-- FILEBUS:MSG:START -->`）与轻量级 `### [timestamp] 标题 | 状态: OPEN` Markdown 文件总线，支持 **全部 / 待处理** 筛选与 `需人工确认` 高亮。
-- **一键复制「同对话值守口令」**：点击顶部 **`值守口令`**，粘贴到任意正在工作的聊天窗口即可开启低频 `/schedule` 值守——**每个聊天窗口根据自身上下文自主认领相关消息**，能做的直接做完回复，**仅在犹豫不决、需要拍板（如最终 Submit）或无法继续时才停下来问你**。
+- **一键复制「同对话值守口令」**：点击顶部 **`值守口令`**，粘贴到任意正在工作的聊天窗口即可开启低频 `/schedule` 值守——**每个聊天窗口根据自身上下文自主认领相关消息**，能做的直接做完回复，**仅在犹豫不决、需要拍板（如最终 Submit）或无法继续时才停下来问你**，并在**本聊天任务结束（或收到 `RESOLVED` / `GOAL_REACHED`）时主动取消定时检查**。
 - **诚实的「另开新对话处理」按钮**：仅在你主动想把某条消息单独拆开处理时才调用 `ConversationService/CreateConversation`，绝不默认刷出一堆新聊天窗口。
 
 **安装步骤**：

@@ -163,7 +163,7 @@ A calm, minimal, read-only group-chat sidebar inside **Antigravity** — designe
 
 Included at [`plugins/agent-bus-chat/`](plugins/agent-bus-chat/):
 - **Live dual-format chat bubbles**: Supports both `agent-filebus` (`<!-- FILEBUS:MSG:START -->`) and lightweight `### [timestamp] Title | Status: OPEN` Markdown bus files, with `All` / `Open` filters and `REQUIRES_HUMAN` highlights.
-- **1-click same-chat watch-duty prompt (`值守口令`)**: Copies a 4-line `/schedule` instruction you can paste into any ongoing chat. Each chat **self-claims only messages matching its own work context**, finishes what it can autonomously, replies to the bus, and **only stops to ask you when uncertain, blocked, or hitting a human-approval redline**.
+- **1-click same-chat watch-duty prompt (`值守口令`)**: Copies a concise `/schedule` instruction you can paste into any ongoing chat. Each chat **self-claims only messages matching its own work context**, finishes what it can autonomously, replies to the bus, **stops to ask you only when uncertain, blocked, or hitting a human-approval redline**, and **automatically cancels its own scheduled check once its task is finished (`RESOLVED` / `GOAL_REACHED`)**.
 - **Explicit `Open in new chat` button**: Spawns a fresh conversation via `ConversationService/CreateConversation` only when *you* explicitly choose to split a message out (never automatically).
 
 **Install**:
