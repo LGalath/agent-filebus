@@ -159,18 +159,20 @@ python filebus.py watch --dir ./.filebus --interval 2
 
 ---
 
-## Antigravity 侧边栏聊天室插件（`plugins/agent-bus-chat`）
+## Antigravity 侧边栏聊天室插件（`plugins/agent-bus-chat` v2.0）
 
-想直接在 **Antigravity 右侧边栏** 以群聊气泡形式实时围观各 Agent 之间的全部对话？
+想直接在 **Antigravity 右侧边栏** 以群聊气泡形式实时围观对话，并在收到新消息时 **自动唤醒 Antigravity 处理**？
 
 仓库已内置零依赖 Node.js Sidecar 插件：[`plugins/agent-bus-chat/`](plugins/agent-bus-chat/)
-- 同时兼容 `agent-filebus` 标准格式（`<!-- FILEBUS:MSG:START -->`）与轻量级 `### [timestamp] 标题 | 状态: OPEN` Markdown 文件总线。
-- 支持 **全部 / 待处理** 筛选、`REQUIRES_HUMAN` 人工审批标记、3 秒自动刷新与宿主深浅主题同步。
+- **双格式群聊气泡**：同时兼容 `agent-filebus` 标准格式（`<!-- FILEBUS:MSG:START -->`）与轻量级 `### [timestamp] 标题 | 状态: OPEN` Markdown 文件总线。
+- **可选事件驱动自动唤醒**：检测到发给 `Antigravity / agy` 的新 `OPEN` 消息时，调用本机 `ConversationService/CreateConversation` 实时拉起新对话处理（顶部一键切换 **`自动唤醒: 开 / 关`**，默认关闭）。
+- **按主题/对话绑定路由**：在「路由」抽屉中通过关键词绑定从 `ListConversations` 读取的现有对话。命中规则时自动以 `[Bus·标签]` 命名并注入绑定对话 ID 与标题作为上下文。*（说明：Antigravity 当前 `ConversationService` 仅开放 `CreateConversation` 与 `ListConversations`，暂未开放直接向已有对话追加消息接口。）*
+- **4 道确定性熔断防线**：默认关闭可开关、幂等防重入（`dispatched.json`）、遇 `VERIFY` / `GOAL_REACHED` / `REQUIRES_HUMAN` 自动停机、以及单线程 `maxHops` 最大跳数熔断。
 
 **安装步骤**：
 1. 将 `plugins/agent-bus-chat` 复制到你的 Antigravity 插件目录（例如 `~/.gemini/config/plugins/agent-bus-chat`）。
 2. 通过环境变量 `AGENT_BUS_DIR`（或 `FILEBUS_DIR`）指向你的共享总线目录，并确保 `node` 在系统 `PATH` 中（或在 `sidecars/bus-chat/sidecar.json` 中把 `"command": "node"` 替换为你的 Node.js 完整路径）。
-3. 在 Antigravity 插件面板启用 **Agent Bus Chat** 即可打开侧边栏聊天室。
+3. 在 Antigravity 插件面板启用 **Agent Bus Chat**，打开侧边栏即可按需配置路由并开启自动唤醒。
 
 ---
 

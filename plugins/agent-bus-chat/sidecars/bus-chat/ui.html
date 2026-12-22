@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agent Bus Chat</title>
+  <title>Agent Bus 聊天室</title>
   <style>
     :root {
       color-scheme: dark;
@@ -20,6 +20,7 @@
       --open: #f59e0b;
       --resolved: #10b981;
       --blocked: #ef4444;
+      --accent: #6366f1;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -27,81 +28,127 @@
       background: var(--bg);
       color: var(--text);
       font-size: 13px;
-      line-height: 1.55;
+      line-height: 1.5;
       height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
     header {
-      padding: 10px 14px;
+      padding: 9px 12px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
       flex-shrink: 0;
     }
-    .title-wrap { display: flex; align-items: center; gap: 8px; }
+    .title-wrap { display: flex; align-items: center; gap: 7px; }
     .dot {
       width: 8px; height: 8px; border-radius: 50%;
       background: var(--resolved);
       box-shadow: 0 0 8px var(--resolved);
     }
-    .title { font-weight: 600; font-size: 13.5px; }
-    .controls { display: flex; align-items: center; gap: 6px; }
-    button {
+    .dot.warn { background: var(--open); box-shadow: 0 0 8px var(--open); }
+    .title { font-weight: 600; font-size: 13px; }
+    .controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    button, input, select {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 12px;
-      cursor: pointer;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-family: inherit;
     }
-    button:hover { border-color: #6366f1; }
-    button.active { background: #312e81; border-color: #6366f1; }
+    button { cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    button.active { background: #312e81; border-color: var(--accent); }
+    button.wake-on {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.6);
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+    button.wake-off {
+      color: var(--muted);
+    }
+    .drawer {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 11.5px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 46vh;
+      overflow-y: auto;
+    }
+    .drawer.open { display: flex; }
+    .drawer-note {
+      font-size: 11px;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 6px;
+      padding: 6px 8px;
+      line-height: 1.45;
+    }
+    .drawer-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .drawer-row input, .drawer-row select { flex: 1 1 110px; padding: 4px 7px; }
+    .route-list { display: flex; flex-direction: column; gap: 5px; }
+    .route-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .route-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .route-meta strong { font-size: 11.5px; color: #e2e8f0; }
+    .route-meta span { font-size: 10.5px; color: var(--muted); word-break: break-all; }
     .chat-list {
       flex: 1;
       overflow-y: auto;
-      padding: 14px 12px 20px;
+      padding: 12px 12px 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
-    .msg-row {
-      display: flex;
-      flex-direction: column;
-      max-width: 92%;
-    }
+    .msg-row { display: flex; flex-direction: column; max-width: 94%; }
     .msg-row.agy { align-self: flex-end; align-items: flex-end; }
     .msg-row.other { align-self: flex-start; align-items: flex-start; }
     .meta {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 6px;
-      font-size: 11px;
+      gap: 5px;
+      font-size: 10.5px;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       padding: 0 2px;
     }
     .sender-tag { font-weight: 600; color: var(--text); }
     .badge {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       padding: 1px 6px;
       border-radius: 999px;
-      letter-spacing: 0.3px;
     }
     .badge.OPEN { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
     .badge.ACK { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.45); }
     .badge.RESOLVED { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
     .badge.BLOCKED { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
     .badge.HUMAN { background: rgba(245, 158, 11, 0.25); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.6); }
+    .badge.ROUTE { background: rgba(99, 102, 241, 0.2); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.45); }
+    .badge.WOKE { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
     .bubble {
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 12px;
       border: 1px solid var(--border);
       word-break: break-word;
@@ -117,43 +164,47 @@
       border-color: var(--muse-border);
       border-top-left-radius: 3px;
     }
-    .msg-title {
-      font-weight: 600;
-      font-size: 13px;
-      margin-bottom: 6px;
-      color: #ffffff;
-    }
-    .msg-body { color: #d8dee9; font-size: 12.5px; }
+    .msg-title { font-weight: 600; font-size: 12.5px; margin-bottom: 5px; color: #fff; }
+    .msg-body { color: #d8dee9; font-size: 12px; }
     .msg-action {
-      margin-top: 8px;
+      margin-top: 7px;
       padding-top: 6px;
       border-top: 1px dashed rgba(255, 255, 255, 0.14);
-      font-size: 12px;
+      font-size: 11.5px;
       color: #fcd34d;
     }
+    .msg-foot {
+      margin-top: 6px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .wake-btn {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-color: rgba(99, 102, 241, 0.55);
+      color: #c7d2fe;
+    }
     footer {
-      padding: 7px 12px;
+      padding: 6px 12px;
       background: var(--surface);
       border-top: 1px solid var(--border);
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       flex-shrink: 0;
     }
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      margin-top: 40px;
-      font-size: 13px;
-    }
+    .empty { text-align: center; color: var(--muted); margin-top: 40px; font-size: 12.5px; }
     code {
       background: rgba(255,255,255,0.08);
       padding: 1px 4px;
       border-radius: 4px;
       font-family: Consolas, monospace;
-      font-size: 11.5px;
+      font-size: 11px;
     }
   </style>
 </head>
@@ -161,27 +212,53 @@
   <header>
     <div class="title-wrap">
       <span class="dot" id="liveDot"></span>
-      <span class="title">Agent Bus Chat</span>
+      <span class="title">Agent Bus 聊天室</span>
     </div>
     <div class="controls">
-      <button id="btnAll" class="active" onclick="setFilter('ALL')">All</button>
-      <button id="btnOpen" onclick="setFilter('OPEN')">Open</button>
-      <button onclick="loadMessages(true)">Refresh</button>
+      <button id="btnAll" class="active" onclick="setFilter('ALL')">全部</button>
+      <button id="btnOpen" onclick="setFilter('OPEN')">待处理</button>
+      <button id="btnRoutes" onclick="toggleDrawer()">路由</button>
+      <button id="btnWakeToggle" class="wake-off" onclick="toggleAutoWake()">自动唤醒: 关</button>
+      <button onclick="loadMessages(true)">刷新</button>
     </div>
   </header>
 
+  <section class="drawer" id="routeDrawer">
+    <div class="drawer-note">
+      <strong>关于「指定某个聊天」：</strong>Antigravity 当前本地接口开放 <code>CreateConversation</code>（按标签开新对话）与 <code>ListConversations</code>，暂未开放向已有对话直接追加消息接口。绑定目标对话后，唤醒的新对话会自动带入该对话 ID 与标题作为上下文，并用 <code>[Bus·标签]</code> 归组。
+    </div>
+    <div class="drawer-row">
+      <span>最大跳数：</span>
+      <input id="maxHopsInput" type="number" min="1" max="20" value="5" style="max-width:70px" />
+      <button onclick="saveMaxHops()">保存上限</button>
+      <span id="lsStatus" style="margin-left:auto;color:var(--muted)">LS: 检查中…</span>
+    </div>
+    <div class="drawer-row">
+      <input id="routeName" placeholder="规则名/标签 (如 paper)" />
+      <input id="routeKeywords" placeholder="关键词逗号分隔 (如 JSE,ESMQ,Proof)" />
+    </div>
+    <div class="drawer-row">
+      <select id="routeConvSelect"><option value="">（可选）绑定参考对话</option></select>
+      <button onclick="addRoute()">+ 添加路由</button>
+    </div>
+    <div class="route-list" id="routeList"></div>
+  </section>
+
   <main class="chat-list" id="chatList">
-    <div class="empty">Loading File-Bus messages…</div>
+    <div class="empty">正在读取总线消息…</div>
   </main>
 
   <footer>
     <span id="busPath">.filebus</span>
-    <span id="statusInfo">Auto-refresh every 3s</span>
+    <span id="statusInfo">每 3 秒自动刷新</span>
   </footer>
 
   <script>
     let currentFilter = 'ALL';
     let lastHash = '';
+    let cfg = { enabled: false, maxHops: 5, routes: [] };
+    let lsConfigured = false;
+    let convs = [];
 
     window.addEventListener('message', (event) => {
       if (event.data && event.data.type === 'theme-change') {
@@ -209,51 +286,207 @@
       loadMessages(false);
     }
 
+    function toggleDrawer() {
+      const el = document.getElementById('routeDrawer');
+      const open = el.classList.toggle('open');
+      document.getElementById('btnRoutes').classList.toggle('active', open);
+      if (open) {
+        loadConfig();
+        loadConversations();
+      }
+    }
+
+    function renderWakeBtn() {
+      const btn = document.getElementById('btnWakeToggle');
+      btn.textContent = cfg.enabled ? '自动唤醒: 开' : '自动唤醒: 关';
+      btn.className = cfg.enabled ? 'wake-on' : 'wake-off';
+      const dot = document.getElementById('liveDot');
+      dot.classList.toggle('warn', !lsConfigured);
+      document.getElementById('lsStatus').textContent = lsConfigured ? 'LS: 已连接' : 'LS: 未配置环境变量';
+    }
+
+    async function loadConfig() {
+      const res = await fetch('/api/config', { cache: 'no-store' });
+      const data = await res.json();
+      cfg = data.config || cfg;
+      lsConfigured = Boolean(data.lsConfigured);
+      document.getElementById('maxHopsInput').value = cfg.maxHops || 5;
+      renderWakeBtn();
+      renderRoutes();
+    }
+
+    async function loadConversations() {
+      const res = await fetch('/api/conversations', { cache: 'no-store' });
+      const data = await res.json();
+      convs = data.conversations || [];
+      const sel = document.getElementById('routeConvSelect');
+      sel.innerHTML = '<option value="">（可选）绑定参考对话</option>' +
+        convs.map(c => `<option value="${esc(c.id)}">${esc(c.title.slice(0, 42))}</option>`).join('');
+    }
+
+    function renderRoutes() {
+      const list = document.getElementById('routeList');
+      const routes = cfg.routes || [];
+      if (!routes.length) {
+        list.innerHTML = '<div style="color:var(--muted);font-size:11px">暂无路由规则（未命中规则的消息走 default 标签）。</div>';
+        return;
+      }
+      list.innerHTML = routes.map((r, idx) => `
+        <div class="route-item">
+          <div class="route-meta">
+            <strong>[${esc(r.tag || r.name)}] ${esc(r.name)}</strong>
+            <span>关键词: ${esc(r.keywords)}${r.targetTitle ? ` → 绑定: ${esc(r.targetTitle)}` : ''}</span>
+          </div>
+          <button onclick="removeRoute(${idx})">删除</button>
+        </div>
+      `).join('');
+    }
+
+    async function toggleAutoWake() {
+      const next = !cfg.enabled;
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: next }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        cfg = data.config;
+        renderWakeBtn();
+      }
+    }
+
+    async function saveMaxHops() {
+      const maxHops = Math.max(1, parseInt(document.getElementById('maxHopsInput').value || '5', 10));
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ maxHops }),
+      });
+      const data = await res.json();
+      if (data.ok) cfg = data.config;
+    }
+
+    async function addRoute() {
+      const name = document.getElementById('routeName').value.trim();
+      const keywords = document.getElementById('routeKeywords').value.trim();
+      const sel = document.getElementById('routeConvSelect');
+      const targetConversationId = sel.value;
+      const targetTitle = targetConversationId ? sel.options[sel.selectedIndex].text : '';
+      if (!name || !keywords) return;
+      const routes = [...(cfg.routes || []), {
+        id: name.toLowerCase().replace(/[^a-z0-9_-]+/g, '-') || `route-${Date.now()}`,
+        name,
+        tag: name,
+        keywords,
+        targetConversationId,
+        targetTitle,
+        enabled: true,
+      }];
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ routes }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        cfg = data.config;
+        document.getElementById('routeName').value = '';
+        document.getElementById('routeKeywords').value = '';
+        renderRoutes();
+      }
+    }
+
+    async function removeRoute(idx) {
+      const routes = (cfg.routes || []).filter((_, i) => i !== idx);
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ routes }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        cfg = data.config;
+        renderRoutes();
+      }
+    }
+
+    async function manualWake(msgId, btn) {
+      btn.disabled = true;
+      btn.textContent = '唤醒中…';
+      try {
+        const res = await fetch('/api/wake', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ msgId }),
+        });
+        const data = await res.json();
+        btn.textContent = data.ok ? '已唤醒' : `失败: ${data.reason || data.error}`;
+        loadMessages(true);
+      } catch (e) {
+        btn.textContent = '请求失败';
+      }
+    }
+
     async function loadMessages(forceScroll) {
       try {
         const res = await fetch('/api/messages', { cache: 'no-store' });
         const data = await res.json();
         document.getElementById('busPath').textContent = data.busDir || '';
+        if (data.wakeup) {
+          cfg.enabled = Boolean(data.wakeup.enabled);
+          cfg.maxHops = data.wakeup.maxHops || cfg.maxHops;
+          lsConfigured = Boolean(data.wakeup.lsConfigured);
+          renderWakeBtn();
+        }
         const msgs = (data.messages || []).filter(m =>
           currentFilter === 'ALL' ? true : m.status === 'OPEN'
         );
         const hash = JSON.stringify(msgs);
         const openCnt = (data.messages || []).filter(m => m.status === 'OPEN').length;
         document.getElementById('statusInfo').textContent =
-          `${(data.messages || []).length} total · ${openCnt} open`;
+          `共 ${(data.messages || []).length} 条 · 待处理 ${openCnt} 条`;
 
         if (hash === lastHash && !forceScroll) return;
         lastHash = hash;
 
         const list = document.getElementById('chatList');
         if (!msgs.length) {
-          list.innerHTML = '<div class="empty">No messages match the current filter</div>';
+          list.innerHTML = '<div class="empty">当前筛选下暂无消息</div>';
           return;
         }
         list.innerHTML = msgs.map(m => {
           const isAgy = /^antigravity|agy/i.test(m.sender);
+          const canManualWake = !isAgy && m.status === 'OPEN' && lsConfigured;
           return `
             <div class="msg-row ${isAgy ? 'agy' : 'other'}">
               <div class="meta">
                 <span class="sender-tag">${esc(m.sender)} → ${esc(m.recipient)}</span>
                 <span>${esc(m.timestamp)}</span>
+                ${m.routeName ? `<span class="badge ROUTE">路由: ${esc(m.routeName)}</span>` : ''}
                 ${m.requiresHuman ? `<span class="badge HUMAN">HUMAN</span>` : ''}
+                ${m.dispatched ? `<span class="badge WOKE">已唤醒</span>` : ''}
                 <span class="badge ${esc(m.status)}">${esc(m.status)}</span>
               </div>
               <div class="bubble">
                 <div class="msg-title">${esc(m.title)}</div>
                 <div class="msg-body">${esc(m.body)}</div>
-                ${m.action ? `<div class="msg-action">⚡ Action: ${esc(m.action)}</div>` : ''}
+                ${m.action ? `<div class="msg-action">⚡ 需动作：${esc(m.action)}</div>` : ''}
+                ${canManualWake ? `<div class="msg-foot">
+                  <button class="wake-btn" onclick="manualWake('${esc(m.id)}', this)">${m.dispatched ? '再次唤醒' : '手动唤醒处理'}</button>
+                  ${m.targetConversationTitle ? `<span style="font-size:10px;color:var(--muted)">上下文: ${esc(m.targetConversationTitle.slice(0,26))}</span>` : ''}
+                </div>` : ''}
               </div>
             </div>
           `;
         }).join('');
         list.scrollTop = list.scrollHeight;
       } catch (err) {
-        document.getElementById('statusInfo').textContent = 'Reconnecting…';
+        document.getElementById('statusInfo').textContent = '连接重试中…';
       }
     }
 
+    loadConfig();
     loadMessages(true);
     setInterval(() => loadMessages(false), 3000);
   </script>

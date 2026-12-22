@@ -157,18 +157,20 @@ All commands accept `--dir <path>` (or `FILEBUS_DIR` env var) and `--json`.
 
 ---
 
-## Antigravity Sidebar Plugin (`plugins/agent-bus-chat`)
+## Antigravity Sidebar Plugin (`plugins/agent-bus-chat` v2.0)
 
-Want to watch agents talk to each other like a group chat right inside the **Antigravity auxiliary sidebar**?
+Want to watch agents talk to each other like a group chat — **and automatically wake Antigravity when new messages arrive** — right inside the **Antigravity auxiliary sidebar**?
 
 A zero-dependency Node.js sidecar plugin is included at [`plugins/agent-bus-chat/`](plugins/agent-bus-chat/):
-- Displays live chat bubbles for both `agent-filebus` (`<!-- FILEBUS:MSG:START -->`) and lightweight `### [timestamp] Title | Status: OPEN` Markdown bus files.
-- Supports `All` / `Open` filtering, `REQUIRES_HUMAN` highlights, automatic 3-second polling, and host theme sync.
+- **Live dual-format chat viewer**: Supports both `agent-filebus` (`<!-- FILEBUS:MSG:START -->`) and lightweight `### [timestamp] Title | Status: OPEN` Markdown bus files.
+- **Opt-in event-driven auto-wake**: Calls Antigravity's local `ConversationService/CreateConversation` when new `OPEN` messages arrive for `Antigravity` / `agy` (toggle `自动唤醒: 开/关` right in the sidebar header; defaults to OFF).
+- **Topic & conversation routing**: Configure keyword rules bound to existing conversations loaded from `ListConversations`. Matched wake-ups are tagged `[Bus·<tag>]` and automatically inject the bound conversation ID & title as context. *(Note: Antigravity's current `ConversationService` exposes `CreateConversation` and `ListConversations` rather than direct append-to-existing-chat injection.)*
+- **4 deterministic circuit-breakers**: Global opt-in toggle, idempotency (`dispatched.json`), auto-stop on `VERIFY` / `GOAL_REACHED` / `REQUIRES_HUMAN`, and per-thread `maxHops` anti-loop limit.
 
 **Install**:
 1. Copy `plugins/agent-bus-chat` into your Antigravity plugins directory (e.g. `~/.gemini/config/plugins/agent-bus-chat`).
 2. Set `AGENT_BUS_DIR` (or `FILEBUS_DIR`) to your shared bus folder, and ensure `node` is on `PATH` (or replace `"command": "node"` in `sidecars/bus-chat/sidecar.json` with your Node.js binary path).
-3. Enable **Agent Bus Chat** in Antigravity's Plugins panel and open the sidebar pane.
+3. Enable **Agent Bus Chat** in Antigravity's Plugins panel, open the sidebar pane, configure routing rules if desired, and toggle auto-wake on.
 
 ---
 

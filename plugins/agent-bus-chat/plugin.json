@@ -1,10 +1,10 @@
 {
   "name": "agent-bus-chat",
   "displayName": "Agent Bus Chat",
-  "version": "1.0.0",
-  "description": "Real-time read-only sidebar chat plugin for Antigravity that displays multi-agent File-Bus conversations (Antigravity, Muse, WorkBuddy, Claude Code, etc.) as chat bubbles with OPEN status filtering.",
+  "version": "2.0.0",
+  "description": "Real-time sidebar chat plugin for Antigravity with optional event-driven auto-wake (ConversationService), per-topic conversation routing, and anti-loop circuit breakers.",
   "suggestedPrompts": [
     "Open the Agent Bus Chat sidebar to view the latest messages between agents",
-    "Check which OPEN messages on the File-Bus still need action"
+    "Configure a routing rule in Agent Bus Chat to wake the right workflow on new OPEN messages"
   ]
 }
