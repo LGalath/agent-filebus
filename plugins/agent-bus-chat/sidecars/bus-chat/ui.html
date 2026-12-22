@@ -210,21 +210,34 @@
 
     async function copyDutyPrompt(btn) {
       const dir = currentBusDir || '<BUS_DIR>';
-      const prompt = [
-        `/schedule 每 3 分钟安静检查 ${dir} 中发给我的 OPEN 消息：`,
-        '1. 只认领与当前聊天工作主题相关的消息（无关的跳过，留给对应聊天）；',
-        '2. 能独立完成的工作直接做完并写回总线回复；',
-        '3. 仅在犹豫不决、需要人工拍板（如最终 Submit）或无法继续时停下来问我；',
-        '4. 当本聊天负责的任务已全部结束（或消息标记 RESOLVED / GOAL_REACHED）时，主动取消该定时检查并汇报完成；',
-        '5. 无相关新消息时保持安静。',
-      ].join('\n');
+      const isZh = (navigator.language || '').toLowerCase().startsWith('zh');
+      const prompt = isZh
+        ? [
+            `/schedule 每 3 分钟安静检查 ${dir} 中发给我的 OPEN 消息：`,
+            '1. 只认领与当前聊天工作主题相关的消息（无关的跳过，留给对应聊天）；',
+            '2. 能独立完成的工作直接做完并写回总线回复；',
+            '3. 仅在犹豫不决、需要人工拍板（如最终发布 / 提交 / 删除等高风险操作）或无法继续时停下来问我；',
+            '4. 当本聊天负责的任务已全部结束（或消息标记 RESOLVED / GOAL_REACHED）时，主动取消该定时检查并汇报完成；',
+            '5. 无相关新消息时保持安静。',
+          ].join('\n')
+        : [
+            `/schedule Every 3 minutes, quietly check ${dir} for OPEN messages addressed to me:`,
+            '1. Claim only messages relevant to this chat’s current topic (leave unrelated ones for the right chat);',
+            '2. Complete straightforward work autonomously and reply on the bus;',
+            '3. Stop and ask me only when uncertain, blocked, or hitting a high-risk action (publish / submit / delete / send);',
+            '4. Once this chat’s task is complete (or marked RESOLVED / GOAL_REACHED), cancel this schedule and report completion;',
+            '5. Stay silent when there are no relevant new messages.',
+          ].join('\n');
       try {
         await navigator.clipboard.writeText(prompt);
         const orig = btn.textContent;
-        btn.textContent = '已复制 ✓';
+        btn.textContent = isZh ? '已复制 ✓' : 'Copied ✓';
         setTimeout(() => (btn.textContent = orig), 1800);
       } catch {
-        window.prompt('复制下面这段口令到你想值守的聊天窗口：', prompt);
+        window.prompt(
+          isZh ? '复制下面这段口令到你想值守的聊天窗口：' : 'Paste this prompt into the chat you want on watch duty:',
+          prompt
+        );
       }
     }
 
